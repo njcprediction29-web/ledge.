@@ -80,7 +80,7 @@ fun BlackHoleBackground() {
     val az = rememberBhAzimuth()
         val img = remember {
         try {
-            ctx.assets.open("fonts/Luminous_Black_Hole_in_Deep_Space.png").use { BitmapFactory.decodeStream(it) }
+            ctx.assets.open("fonts/Luminous Black Hole in Deep Space.png").use { BitmapFactory.decodeStream(it) }
                 ?.asImageBitmap()
         } catch (e: Exception) {
             null
