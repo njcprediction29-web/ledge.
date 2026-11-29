@@ -546,7 +546,8 @@ val CLOCKS = listOf(
     ClockStyle("Line", FontFamily.Default, FontWeight.Light, 4f, 40f, kind = 4),
     ClockStyle("Card", FontFamily.Default, FontWeight.Medium, 2f, 34f, kind = 5),
     ClockStyle("Dots", FontFamily.Monospace, FontWeight.Light, 6f, 38f, kind = 6),
-    ClockStyle("Serif", FontFamily.Serif, FontWeight.Light, 0f, 52f)
+    ClockStyle("Serif", FontFamily.Serif, FontWeight.Light, 0f, 52f),
+    ClockStyle("Mini", FontFamily.Default, FontWeight.Light, 2f, 15f, kind = 7)
 )
 
 fun clockColor(i: Int, pal: Pal): Color = when (i) {
@@ -631,6 +632,14 @@ fun ClockFace(
                 letterSpacing = (cs.spacing * f).sp, style = SH, modifier = mod
             )
         }
+        cs.kind == 7 -> {
+    // small clock row like the reference: SUN  8:45
+    Row(mod, verticalAlignment = Alignment.CenterVertically) {
+        Text(weekday, color = col.copy(alpha = 0.7f), fontSize = (12f * f).sp, fontWeight = FontWeight.Normal, letterSpacing = (2f * f).sp, fontFamily = cs.family)
+        Box(Modifier.width((8f * f).dp))
+        Text(time, color = col, fontSize = big, fontWeight = w, fontFamily = cs.family)
+    }
+}
         else -> {
             Text(
                 time, color = col, fontSize = big, fontWeight = w, fontFamily = cs.family,
