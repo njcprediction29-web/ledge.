@@ -268,10 +268,7 @@ if (from == null) {
         top = top,
         startPad = if (left) 46.dp else 20.dp,
         endPad = if (left) 20.dp else 46.dp,
-        clock = {
-            HeaderBlock(s, pal, { locL.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
-                { settingsOpen = true }, { verseOpen = true }, { todoOpen = true }, part = 1)
-        },
+        clock = { },
         panel = {
             HeaderBlock(s, pal, { locL.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
                 { settingsOpen = true }, { verseOpen = true }, { todoOpen = true }, part = 2)
