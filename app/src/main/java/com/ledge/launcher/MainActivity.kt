@@ -263,13 +263,7 @@ fun Home(s: Store) {
         }
 BlackHoleBackground()
 if (from == null) {
-    Box(
-    Modifier.fillMaxSize().pointerInput(Unit) {
-        detectVerticalDragGestures { _, dy ->
-            if (dy < -12f) from = groupLetters.firstOrNull() ?: 'A'
-        }
-    }
-)
+    
     BlackHoleHome(
         top = top,
         startPad = if (left) 46.dp else 20.dp,
