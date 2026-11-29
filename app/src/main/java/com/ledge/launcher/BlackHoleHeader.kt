@@ -78,9 +78,9 @@ private fun rememberBhAzimuth(): MutableState<Float> {
 fun BlackHoleBackground() {
     val ctx = LocalContext.current
     val az = rememberBhAzimuth()
-    val img = remember {
+        val img = remember {
         try {
-            ctx.assets.open("fonts/blackhole.png")
+            ctx.assets.open("fonts/Luminous_Black_Hole_in_Deep_Space.png").use { BitmapFactory.decodeStream(it) }
                 ?.asImageBitmap()
         } catch (e: Exception) {
             null
