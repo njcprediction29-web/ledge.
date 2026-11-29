@@ -388,7 +388,7 @@ if (from == null) {
             val h = floatArrayOf(0.6f, 0.72f, 0.84f)[s.i("rh").coerceIn(0, 2)]
             val bias = floatArrayOf(-1f, 0f, 1f)[s.i("pos").coerceIn(0, 2)]
             // The extra 16.dp on the side moves the A-Z rail a little toward the middle of the screen
-           if (from != null) Box(
+            Box(
                 Modifier.fillMaxSize().padding(
                     top = top + 56.dp, bottom = bottom + 40.dp,
                     start = if (left) 16.dp else 0.dp, end = if (left) 0.dp else 16.dp
