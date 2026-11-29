@@ -32,13 +32,11 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
-// ---- the black hole picture: app/src/main/assets/fonts/blackhole.png (941 x 420) ----
-// Measurements inside that picture (in picture pixels):
-private const val IMG_W = 941f
-private const val DISK_Y = 269f      // the bright flat line across the middle
-private const val HOLE_CY = 233f     // center of the black ball
-private const val COMPASS_R = 112f   // size of the compass inside the black ball
-private const val COMPASS_CUT = 255f // the compass is cut flat here (above the bright line)
+private const val IMG_W = 1918f
+private const val DISK_Y = 471f
+private const val HOLE_CY = 467f
+private const val COMPASS_R = 160f
+private const val COMPASS_CUT = 457f
 
 // Reads the phone's direction (0 = north) and smooths it so the compass moves gently
 @Composable
@@ -82,7 +80,7 @@ fun BlackHoleBackground() {
     val az = rememberBhAzimuth()
     val img = remember {
         try {
-            ctx.assets.open("fonts/blackhole.png").use { BitmapFactory.decodeStream(it) }
+            ctx.assets.open("fonts/blackhole.png")
                 ?.asImageBitmap()
         } catch (e: Exception) {
             null
