@@ -305,7 +305,7 @@ if (from == null) {
             { settingsOpen = true }, { verseOpen = true }, { todoOpen = true }, part = 2)
     }
 } 
-                                }
+                                
                                 "calendar" -> {
                                     if (!clean && s.i("hc") == 0) item(key = "cal") { CalendarBox(pal) }
                                 }
