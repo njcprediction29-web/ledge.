@@ -117,7 +117,16 @@ fun BlackHoleBackground() {
                     image = img,
                     dstOffset = IntOffset(0, top.roundToInt()),
                     dstSize = IntSize(w.roundToInt(), (img.height * s).roundToInt())
-                )
+                )        // brighter halo on the upper side (adds light on top of the picture)
+        clipRect(left = 0f, top = 0f, right = w, bottom = cy) {
+            drawImage(
+                image = img,
+                dstOffset = IntOffset(0, top.roundToInt()),
+                dstSize = IntSize(w.roundToInt(), (img.height * s).roundToInt()),
+                alpha = 0.75f,
+                blendMode = androidx.compose.ui.graphics.BlendMode.Plus
+            )
+        }
             }
 
             // compass inside the black ball (only the top part shows, cut flat at the bottom)
