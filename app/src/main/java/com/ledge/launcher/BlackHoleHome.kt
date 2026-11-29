@@ -27,7 +27,7 @@ fun BlackHoleHome(
         Box(
             Modifier.align(Alignment.TopStart)
                 .fillMaxWidth()
-                .offset(y = h * 0.53f)
+                .offset(y = h * 0.50f)
                 .padding(start = startPad, end = endPad)
         ) { panel() }
     }
