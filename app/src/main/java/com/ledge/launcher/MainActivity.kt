@@ -262,8 +262,21 @@ fun Home(s: Store) {
             s.wallBmp?.let { Image(it, null, Modifier.fillMaxSize().then(wb), contentScale = ContentScale.Crop) }
         }
 BlackHoleBackground()
-if (from == null) {
-    BhDock(
+if (isHome) {
+    BlackHoleHome(
+        top = top,
+        startPad = if (left) 46.dp else 20.dp,
+        endPad = if (left) 20.dp else 46.dp,
+        clock = {
+            HeaderBlock(s, pal, { locL.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+                { settingsOpen = true }, { verseOpen = true }, { todoOpen = true }, part = 1)
+        },
+        panel = {
+            HeaderBlock(s, pal, { locL.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+                { settingsOpen = true }, { verseOpen = true }, { todoOpen = true }, part = 2)
+        }
+    )
+    if (!BH_FIXED) LazyColumn(
         favApps.take(5), pal, icon,
         Modifier.align(Alignment.BottomCenter)
             .padding(bottom = bottom + 28.dp, start = if (left) 46.dp else 20.dp, end = if (left) 20.dp else 46.dp),
