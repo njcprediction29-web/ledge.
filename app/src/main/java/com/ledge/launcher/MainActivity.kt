@@ -279,7 +279,7 @@ if (from == null) {
     BhDock(
         favApps.take(5), pal, icon,
         Modifier.align(Alignment.BottomCenter)
-            .padding(bottom = bottom + (LocalConfiguration.current.screenHeightDp * 0.24f).dp, start = if (left) 46.dp else 20.dp, end = if (left) 20.dp else 46.dp),
+            .padding(bottom = bottom + (LocalConfiguration.current.screenHeightDp * 0.08f).dp, start = if (left) 46.dp else 20.dp, end = if (left) 20.dp else 46.dp),
         { launchApp(ctx, it) }, { menuApp = it }
     )
 }
