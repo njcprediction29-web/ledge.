@@ -100,7 +100,7 @@ fun BlackHoleBackground() {
             val h = size.height
             val cx = w / 2f
             val cy = h * 0.46f           // where the bright flat line sits (bigger number = lower)
-            val s = w / IMG_W            // the picture is stretched to the screen width
+            val s = w / IMG_W * 1.4f           // the picture is stretched to the screen width
             val thin = 1.dp.toPx()
 
             if (img == null) {
@@ -113,8 +113,8 @@ fun BlackHoleBackground() {
                 val top = cy - DISK_Y * s
                 drawImage(
                     image = img,
-                    dstOffset = IntOffset(0, top.roundToInt()),
-                    dstSize = IntSize(w.roundToInt(), (img.height * s).roundToInt())
+                    dstOffset = IntOffset(((w - IMG_W * s) / 2f).roundToInt(), top.roundToInt()),
+dstSize = IntSize((IMG_W * s).roundToInt(), (img.height * s).roundToInt())
                 )        
 
             }
