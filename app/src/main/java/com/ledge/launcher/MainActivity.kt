@@ -493,7 +493,7 @@ if (from == null) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun HeaderBlock(s: Store, pal: Pal, onWeather: () -> Unit, onSettings: () -> Unit, onVerse: () -> Unit, onTodo: () -> Unit) part: Int = 0) {
+fun HeaderBlock(s: Store, pal: Pal, onWeather: () -> Unit, onSettings: () -> Unit, onVerse: () -> Unit, onTodo: () -> Unit, part: Int = 0) {
     val ctx = LocalContext.current
     val now by produceState(System.currentTimeMillis()) { while (true) { value = System.currentTimeMillis(); delay(10_000) } }
     val battery by produceState(-1) {
