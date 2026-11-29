@@ -293,13 +293,18 @@ if (from == null) {
                         // The widgets appear in the order chosen in Settings > Home widgets
                         s.widgetOrder.forEach { w ->
                             when (w) {
-                                "clock" -> {
-                                    item(key = "bhgap") { Spacer(Modifier.height((LocalConfiguration.current.screenHeightDp * 0.36f).dp)) }
-                                    item(key = "head") {
-                                        HeaderBlock(s, pal, { locL.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
-                                            { settingsOpen = true }, { verseOpen = true }, { todoOpen = true })
-                                    }
-                                    
+                                
+                                   "clock" -> {
+    item(key = "head") {
+        HeaderBlock(s, pal, { locL.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+            { settingsOpen = true }, { verseOpen = true }, { todoOpen = true }, part = 1)
+    }
+    item(key = "bhgap") { Spacer(Modifier.height((LocalConfiguration.current.screenHeightDp * 0.34f).dp)) }
+    item(key = "head2") {
+        HeaderBlock(s, pal, { locL.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+            { settingsOpen = true }, { verseOpen = true }, { todoOpen = true }, part = 2)
+    }
+} 
                                 }
                                 "calendar" -> {
                                     if (!clean && s.i("hc") == 0) item(key = "cal") { CalendarBox(pal) }
@@ -488,7 +493,7 @@ if (from == null) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun HeaderBlock(s: Store, pal: Pal, onWeather: () -> Unit, onSettings: () -> Unit, onVerse: () -> Unit, onTodo: () -> Unit) {
+fun HeaderBlock(s: Store, pal: Pal, onWeather: () -> Unit, onSettings: () -> Unit, onVerse: () -> Unit, onTodo: () -> Unit) part: Int = 0) {
     val ctx = LocalContext.current
     val now by produceState(System.currentTimeMillis()) { while (true) { value = System.currentTimeMillis(); delay(10_000) } }
     val battery by produceState(-1) {
@@ -510,9 +515,9 @@ fun HeaderBlock(s: Store, pal: Pal, onWeather: () -> Unit, onSettings: () -> Uni
         Modifier.fillMaxWidth().padding(bottom = 6.dp),
         horizontalAlignment = if (s.i("calign") == 1) Alignment.CenterHorizontally else Alignment.Start
     ) {
-        ClockFace(s, pal, time, weekday, onLong = onSettings)
-        BhWeatherPanel(s, date, battery) { onWeather() }
-        if (!clean) {
+        if (part != 2) ClockFace(s, pal, time, weekday, onLong = onSettings)
+        if (part != 1) BhWeatherPanel(s, date, battery) { onWeather() }
+        if (!clean && part != 1) {
             Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (s.i("sv") == 1) SmallChip("📖 ${verse.first}", pal, onVerse)
                 if (s.i("st") == 1) SmallChip("✓ ${s.todos.size} task${if (s.todos.size == 1) "" else "s"}", pal, onTodo)
