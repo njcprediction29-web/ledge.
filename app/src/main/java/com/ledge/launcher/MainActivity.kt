@@ -262,7 +262,7 @@ fun Home(s: Store) {
             s.wallBmp?.let { Image(it, null, Modifier.fillMaxSize().then(wb), contentScale = ContentScale.Crop) }
         }
 BlackHoleBackground()
-if (isHome) {
+if (from == null) {
     BlackHoleHome(
         top = top,
         startPad = if (left) 46.dp else 20.dp,
@@ -276,7 +276,7 @@ if (isHome) {
                 { settingsOpen = true }, { verseOpen = true }, { todoOpen = true }, part = 2)
         }
     )
-    if (!BH_FIXED) LazyColumn(
+    BhDock(
         favApps.take(5), pal, icon,
         Modifier.align(Alignment.BottomCenter)
             .padding(bottom = bottom + 28.dp, start = if (left) 46.dp else 20.dp, end = if (left) 20.dp else 46.dp),
@@ -294,7 +294,7 @@ if (isHome) {
         ) {
             Crossfade(targetState = from == null, animationSpec = tween(120), label = "homeOrAll") { isHome ->
                 if (isHome) {
-                    LazyColumn(
+                   if (!BH_FIXED) LazyColumn(
                         state = homeState,
                         modifier = Modifier.fillMaxSize().imePadding(),
                         contentPadding = PaddingValues(
