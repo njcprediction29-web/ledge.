@@ -255,6 +255,15 @@ fun Home(s: Store) {
     val wb = if (overlay) Modifier.blur(18.dp, BlurredEdgeTreatment.Unbounded) else Modifier
 
     var allOpen by remember { mutableStateOf(false) }
+        LaunchedEffect(vis, icon, pal.accent) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val c = IconEngine.colorOf(s.i("ictheme"), pal.accent.toArgb())
+            vis.forEach { a ->
+                loadIcon(ctx, a)
+                if (icon == 3) IconEngine.render(ctx, a, c)
+            }
+        }
+    }
         LaunchedEffect(vis) {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             vis.forEach { loadIcon(ctx, it) }
