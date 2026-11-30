@@ -276,9 +276,9 @@ fun Home(s: Store) {
             Box(Modifier.fillMaxSize().then(wb).background(wbrush))
         } else if (wp == 100) {
             s.wallBmp?.let { Image(it, null, Modifier.fillMaxSize().then(wb), contentScale = ContentScale.Crop) }
-        }
-BlackHoleBackground()
-if (from == null) {
+        } 
+        if (!allOpen) BlackHoleBackground()
+        if (from == null && !allOpen) {
     
     BlackHoleHome(
         top = top,
