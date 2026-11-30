@@ -282,20 +282,20 @@ if (from == null) {
     
     BlackHoleHome(
         top = top,
-        startPad = if (left) 46.dp else 20.dp,
-        endPad = if (left) 20.dp else 46.dp,
+          startPad = 40.dp,
+          endPad = 40.dp,
         clock = { },
         panel = {
             HeaderBlock(s, pal, { locL.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
                 { settingsOpen = true }, { verseOpen = true }, { todoOpen = true }, part = 2)
         }
     )
-    BhDock(
-        favApps.take(5), pal, icon,
-        Modifier.align(Alignment.BottomCenter)
-            .padding(bottom = bottom + (LocalConfiguration.current.screenHeightDp * 0.08f).dp, start = if (left) 46.dp else 20.dp, end = if (left) 20.dp else 46.dp),
-        { launchApp(ctx, it) }, { menuApp = it }
-    )
+            BhDock(
+            favApps.take(5), pal, icon,
+            Modifier.align(Alignment.BottomCenter)
+                .padding(bottom = bottom + (LocalConfiguration.current.screenHeightDp * 0.08f).dp, start = 31.dp, end = 31.dp),
+            { launchApp(ctx, it) }, { menuApp = it }
+        )
 }
         Box(
             Modifier.fillMaxSize()
