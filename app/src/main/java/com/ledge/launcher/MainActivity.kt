@@ -1,5 +1,6 @@
 package com.ledge.launcher
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import android.Manifest
 import android.app.Activity
 import android.app.ActivityOptions
@@ -262,7 +263,10 @@ fun Home(s: Store) {
                 onDragStart = { o -> startedLow = o.y > size.height * 0.70f; total = 0f },
                 onDragEnd = { if (startedLow && total < -80f && from == null) allOpen = true },
                 onDragCancel = { },
-                onVerticalDrag = { _, dy -> total += dy }
+                onVerticalDrag = { _, dy ->
+                    total += dy
+                    if (startedLow && total < -70f && from == null && !allOpen) { allOpen = true; startedLow = false }
+                }
             )
         }
     ) {
@@ -1013,7 +1017,25 @@ fun AllAppsGrid(
     onClose: () -> Unit
 ) {
     androidx.activity.compose.BackHandler { onClose() }
-       Column(
+    val closeByPull = remember {
+        object : androidx.compose.ui.input.nestedscroll.NestedScrollConnection {
+            var pulled = 0f
+            override fun onPostScroll(
+                consumed: Offset,
+                available: Offset,
+                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource
+            ): Offset {
+                if (available.y > 0f) {
+                    pulled += available.y
+                    if (pulled > 200f) { pulled = 0f; onClose() }
+                } else {
+                    pulled = 0f
+                }
+                return Offset.Zero
+            }
+        }
+    }
+    Column(
         Modifier.fillMaxSize().background(Color.Black)
             .pointerInput(Unit) { detectTapGestures { } }
             .padding(top = 44.dp)
@@ -1028,7 +1050,7 @@ fun AllAppsGrid(
         )
         androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
             columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(5),
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().nestedScroll(closeByPull),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp)
         ) {
             items(apps.size, key = { apps[it].pkg + "/" + apps[it].cls }) { i ->
