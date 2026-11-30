@@ -398,7 +398,7 @@ if (from == null) {
                 }
             }
 
-            val h = floatArrayOf(0.6f, 0.72f, 0.84f)[s.i("rh").coerceIn(0, 2)]
+            /*val h = floatArrayOf(0.6f, 0.72f, 0.84f)[s.i("rh").coerceIn(0, 2)]
             val bias = floatArrayOf(-1f, 0f, 1f)[s.i("pos").coerceIn(0, 2)]
             // The extra 16.dp on the side moves the A-Z rail a little toward the middle of the screen
             Box(
@@ -430,7 +430,7 @@ if (from == null) {
                         .size(54.dp).clip(CircleShape).background(pal.accent),
                     contentAlignment = Alignment.Center
                 ) { Text(letter.toString(), color = Color.Black, fontSize = 26.sp, fontWeight = FontWeight.Bold) }
-            }
+            }*/
 
                 if (!searchOpen && !clean) SearchNowBar(Color(IconEngine.colorOf(s.i("ictheme"), pal.accent.toArgb())), Color(0xFF14161C), bottom) { searchOpen = true }
     if (searchOpen) {
