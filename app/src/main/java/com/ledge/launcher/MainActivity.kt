@@ -255,6 +255,11 @@ fun Home(s: Store) {
     val wb = if (overlay) Modifier.blur(18.dp, BlurredEdgeTreatment.Unbounded) else Modifier
 
     var allOpen by remember { mutableStateOf(false) }
+        LaunchedEffect(vis) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            vis.forEach { loadIcon(ctx, it) }
+        }
+    }
     Box(
         Modifier.fillMaxSize().pointerInput(Unit) {
             var startedLow = false
