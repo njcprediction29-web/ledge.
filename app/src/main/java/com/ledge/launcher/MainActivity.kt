@@ -1,5 +1,5 @@
 package com.ledge.launcher
-
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import android.Manifest
 import android.app.Activity
 import android.app.ActivityOptions
@@ -253,7 +253,19 @@ fun Home(s: Store) {
     val wp = s.i("wp")
     val wb = if (overlay) Modifier.blur(18.dp, BlurredEdgeTreatment.Unbounded) else Modifier
 
-    Box(Modifier.fillMaxSize()) {
+    var allOpen by remember { mutableStateOf(false) }
+    Box(
+        Modifier.fillMaxSize().pointerInput(Unit) {
+            var startedLow = false
+            var total = 0f
+            detectVerticalDragGestures(
+                onDragStart = { o -> startedLow = o.y > size.height * 0.70f; total = 0f },
+                onDragEnd = { if (startedLow && total < -80f && from == null) allOpen = true },
+                onDragCancel = { },
+                onVerticalDrag = { _, dy -> total += dy }
+            )
+        }
+    ) {
         // wallpaper: drawn exactly as it is, with NO dark layer on top of it
         val wbrush = wallBrush(wp, s.i("wdir"))
         if (wbrush != null) {
@@ -421,7 +433,9 @@ if (from == null) {
                 SearchBar(s, pal, top, icon, searchOpen, query, hasContacts,
                     onOpen = { searchOpen = true }, onQuery = { query = it }, onClose = { closeSearch() },
                     onAskContacts = { conL.launch(Manifest.permission.READ_CONTACTS) })
-            }
+            }        if (allOpen) {
+            AllAppsGrid(vis, icon, pal, { launchApp(ctx, it); allOpen = false }, { allOpen = false })
+        }
         }
 
         menuApp?.let { a ->
@@ -992,7 +1006,11 @@ fun AllAppsGrid(
     onClose: () -> Unit
 ) {
     androidx.activity.compose.BackHandler { onClose() }
-    Column(Modifier.fillMaxSize().background(Color.Black).padding(top = 44.dp)) {
+       Column(
+        Modifier.fillMaxSize().background(Color.Black)
+            .pointerInput(Unit) { detectTapGestures { } }
+            .padding(top = 44.dp)
+    ) {
         Text(
             "All apps",
             color = Color.White,
