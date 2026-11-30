@@ -982,3 +982,48 @@ fun SearchBar(
         }
     }
 }
+
+@Composable
+fun AllAppsGrid(
+    apps: List<AppItem>,
+    style: Int,
+    pal: Pal,
+    onOpen: (AppItem) -> Unit,
+    onClose: () -> Unit
+) {
+    androidx.activity.compose.BackHandler { onClose() }
+    Column(Modifier.fillMaxSize().background(Color.Black).padding(top = 44.dp)) {
+        Text(
+            "All apps",
+            color = Color.White,
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Light,
+            style = SH,
+            modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
+        )
+        androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+            columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(5),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+        ) {
+            items(apps.size, key = { apps[it].pkg + "/" + apps[it].cls }) { i ->
+                val a = apps[i]
+                Column(
+                    Modifier.fillMaxWidth().clickable { onOpen(a) }.padding(vertical = 10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    AppIcon(a, style, pal, 48.dp)
+                    Text(
+                        a.label,
+                        color = Color.White.copy(alpha = 0.7f),
+                        fontSize = 10.sp,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+                }
+            }
+        }
+    }
+}
