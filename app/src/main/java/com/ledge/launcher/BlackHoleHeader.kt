@@ -35,7 +35,7 @@ import kotlin.math.roundToInt
 private const val IMG_W = 1918f
 private const val DISK_Y = 471f
 private const val HOLE_CY = 467f
-private const val COMPASS_R = 160f
+private const val COMPASS_R = 190f
 private const val COMPASS_CUT = 457f
 
 // Reads the phone's direction (0 = north) and smooths it so the compass moves gently
