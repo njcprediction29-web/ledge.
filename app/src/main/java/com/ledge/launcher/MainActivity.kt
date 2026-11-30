@@ -1027,7 +1027,7 @@ fun AllAppsGrid(
             ): Offset {
                 if (available.y > 0f) {
                     pulled += available.y
-                    if (pulled > 200f) { pulled = 0f; onClose() }
+                    if (pulled > 90f) { pulled = 0f; onClose() }
                 } else {
                     pulled = 0f
                 }
