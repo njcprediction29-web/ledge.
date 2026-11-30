@@ -434,7 +434,13 @@ if (from == null) {
                     onOpen = { searchOpen = true }, onQuery = { query = it }, onClose = { closeSearch() },
                     onAskContacts = { conL.launch(Manifest.permission.READ_CONTACTS) })
             }     
-            if (allOpen) {
+                    androidx.compose.animation.AnimatedVisibility(
+            visible = allOpen,
+            enter = androidx.compose.animation.slideInVertically(tween(280)) { it / 5 } +
+                androidx.compose.animation.fadeIn(tween(280)),
+            exit = androidx.compose.animation.slideOutVertically(tween(220)) { it / 5 } +
+                androidx.compose.animation.fadeOut(tween(220))
+        ) {
             AllAppsGrid(vis, icon, pal, { launchApp(ctx, it); allOpen = false }, { allOpen = false })
         }
         }
