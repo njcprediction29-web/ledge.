@@ -433,7 +433,8 @@ if (from == null) {
                 SearchBar(s, pal, top, icon, searchOpen, query, hasContacts,
                     onOpen = { searchOpen = true }, onQuery = { query = it }, onClose = { closeSearch() },
                     onAskContacts = { conL.launch(Manifest.permission.READ_CONTACTS) })
-            }        if (allOpen) {
+            }     
+            if (allOpen) {
             AllAppsGrid(vis, icon, pal, { launchApp(ctx, it); allOpen = false }, { allOpen = false })
         }
         }
