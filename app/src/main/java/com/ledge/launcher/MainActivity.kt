@@ -458,8 +458,7 @@ fun Home(s: Store) {
                 androidx.compose.animation.fadeIn(tween(280)),
             exit = androidx.compose.animation.slideOutVertically(tween(220)) { it / 5 } +
                 androidx.compose.animation.fadeOut(tween(220))
-        ) {
-            AllAppsGrid(vis, icon, pal, { launchApp(ctx, it); allOpen = false }, { allOpen = false })
+        ) {AllAppsGrid(vis, icon, pal, { launchApp(ctx, it); allOpen = false }, { allOpen = false }, { settingsOpen = true; allOpen = false })
         }
         }
 
@@ -1028,7 +1027,8 @@ fun AllAppsGrid(
     style: Int,
     pal: Pal,
     onOpen: (AppItem) -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    onSettings: () -> Unit = {}
 ) {
     androidx.activity.compose.BackHandler { onClose() }
     val closeByPull = remember {
@@ -1054,14 +1054,48 @@ fun AllAppsGrid(
             .pointerInput(Unit) { detectTapGestures { } }
             .padding(top = 44.dp)
     ) {
-        Text(
-            "All apps",
-            color = Color.White,
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Light,
-            style = SH,
-            modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
-        )
+                var menuOpen by remember { mutableStateOf(false) }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                "All apps",
+                color = Color.White,
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Light,
+                style = SH,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
+            )
+            Box {
+                Text(
+                    "⋮",
+                    color = Color.White,
+                    fontSize = 26.sp,
+                    modifier = Modifier.clickable { menuOpen = true }
+                        .padding(horizontal = 24.dp, vertical = 16.dp)
+                )
+                if (menuOpen) {
+                    androidx.compose.ui.window.Popup(
+                        alignment = Alignment.TopEnd,
+                        offset = androidx.compose.ui.unit.IntOffset(-40, 130),
+                        onDismissRequest = { menuOpen = false }
+                    ) {
+                        Text(
+                            "Settings",
+                            color = Color.White,
+                            fontSize = 16.sp,
+                            modifier = Modifier
+                                .background(Color(0xFF1C1C1C), androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                                .clickable { menuOpen = false; onSettings() }
+                                .padding(horizontal = 22.dp, vertical = 14.dp)
+                        )
+                    }
+                }
+            }
+        }
+        
         androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
             columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(5),
             modifier = Modifier.fillMaxSize().nestedScroll(closeByPull),
