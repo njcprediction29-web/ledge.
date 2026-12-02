@@ -53,10 +53,7 @@ fun BlackHoleHome(
             Modifier.align(Alignment.TopStart)
                 .padding(top = top + 10.dp, start = startPad, end = endPad)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                BhMiniClock()
-                clock()
-            }
+                        clock()
         }
         // weather panel right under the black hole
         Box(
