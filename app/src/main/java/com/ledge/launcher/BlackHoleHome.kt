@@ -44,7 +44,8 @@ private fun BhMiniClock() {
 fun BlackHoleHome(
     top: Dp, startPad: Dp, endPad: Dp,
     clock: @Composable () -> Unit,
-    panel: @Composable () -> Unit
+    panel: @Composable () -> Unit,
+    topRight: @Composable () -> Unit = {}
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val h = maxHeight
@@ -54,7 +55,11 @@ fun BlackHoleHome(
                 .padding(top = top + 10.dp, start = startPad, end = endPad)
         ) {
                         clock()
-        }
+        }        // small weather at the top-right
+        Box(
+            Modifier.align(Alignment.TopEnd)
+                .padding(top = top + 10.dp, end = endPad)
+        ) { topRight() }
         // weather panel right under the black hole
         Box(
             Modifier.align(Alignment.TopStart)
