@@ -295,6 +295,7 @@ fun Home(s: Store) {
         if (from == null && !allOpen) {
     
     BlackHoleHome(
+        topRight = { BhTopWeather(s) },
         top = top,
           startPad = 40.dp,
           endPad = 40.dp,
