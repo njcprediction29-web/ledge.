@@ -91,7 +91,7 @@ fun BlackHoleBackground() {
             color = android.graphics.Color.WHITE
             textAlign = Paint.Align.CENTER
             isAntiAlias = true
-            typeface = Typeface.DEFAULT_BOLD
+            typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
         }
     }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -124,7 +124,7 @@ dstSize = IntSize((IMG_W * s).roundToInt(), (img.height * s).roundToInt())
             val hc = Offset(cx, hy)
             val pr = COMPASS_R * s
             clipRect(left = 0f, top = 0f, right = w, bottom = cy - (DISK_Y - COMPASS_CUT) * s) {
-                paint.textSize = pr * 0.22f
+                paint.textSize = pr * 0.18f
                 // turns the opposite way of the phone so N always points north
                 rotate(degrees = -az.value, pivot = hc) {
                     for (k in 0 until 24) {
