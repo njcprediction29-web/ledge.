@@ -1108,7 +1108,7 @@ fun AllAppsGrid(
                     Modifier.fillMaxWidth().clickable { onOpen(a) }.padding(vertical = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    AppIcon(a, style, pal, 48.dp)
+                    BhAllAppsIcon(a, style, pal)
                     Text(
                         a.label,
                         color = Color.White.copy(alpha = 0.7f),
