@@ -57,7 +57,8 @@ private val BhOutlineList = listOf(
 
 // Apps whose logo is hand-drawn (the automatic outline looked wrong)
 private val BhHandList = listOf(
-    "messages", "compass", "tips", "hola", "egovph", "visha", "xtheme"
+    "messages", "compass", "tips", "hola", "egovph", "visha", "xtheme",
+    "acewin", "bingo plus"
 )
 
 private fun bhHandKind(label: String): String? {
@@ -161,6 +162,21 @@ private fun BhHandTile(kind: String) {
                 "xtheme" -> {
                     drawRoundRect(c, p(0.12f, 0.12f), Size(0.50f * w, 0.50f * w), CornerRadius(0.12f * w), style = st)
                     drawRoundRect(c, p(0.38f, 0.38f), Size(0.50f * w, 0.50f * w), CornerRadius(0.12f * w), style = st)
+                }
+                                "acewin" -> {
+                    drawRoundRect(c, p(0.22f, 0.10f), Size(0.56f * w, 0.80f * w), CornerRadius(0.10f * w), style = st)
+                    val gem = Path().apply {
+                        moveTo(0.50f * w, 0.32f * w)
+                        lineTo(0.64f * w, 0.50f * w)
+                        lineTo(0.50f * w, 0.68f * w)
+                        lineTo(0.36f * w, 0.50f * w)
+                        close()
+                    }
+                    drawPath(gem, c, style = st)
+                }
+                "bingo plus" -> {
+                    drawCircle(color = c, radius = 0.42f * w, style = st)
+                    drawCircle(color = c, radius = 0.20f * w, style = st)
                 }
             }
         }
