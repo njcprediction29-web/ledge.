@@ -182,7 +182,7 @@ private fun BhAutoOutline(a: AppItem, icon: Int, pal: Pal) {
     }
 }
 
-private fun bhMakeOutline(ctx: Context, a: AppItem): ImageBitmap? {
+fun bhMakeOutline(ctx: Context, a: AppItem, strict: Boolean = true): ImageBitmap? {
     val r: Any? = try {
         IconEngine.render(ctx, a, IconEngine.colorOf(4, 0))
     } catch (e: Throwable) { null }
@@ -211,7 +211,7 @@ private fun bhMakeOutline(ctx: Context, a: AppItem): ImageBitmap? {
         }
     }
     // Busy picture icons (games etc.) keep their normal icon
-    if (count == 0 || count > w * h * 6 / 10 || colored > count / 10) return null
+    if (count == 0 || count > w * h * 6 / 10 || (strict && colored > count / 10)) return null
     val out = IntArray(w * h)
     for (y in 0 until h) for (x in 0 until w) {
         val i = y * w + x
