@@ -212,21 +212,26 @@ fun bhMakeOutline(ctx: Context, a: AppItem, strict: Boolean = true): ImageBitmap
     }
     // Busy picture icons (games etc.) keep their normal icon
     if (count == 0 || count > w * h * 6 / 10 || (strict && colored > count / 10)) return null
-    val out = IntArray(w * h)
+        // Line thickness: bigger number = bolder lines
+    val t = maxOf(2, (w * 0.045f).toInt())
+    // Distance of each logo pixel from the logo's edge (3 = one pixel)
+    val d = IntArray(w * h) { if (inside[it]) 1000000 else 0 }
+    fun at(x: Int, y: Int): Int =
+        if (x < 0 || y < 0 || x >= w || y >= h) 0 else d[y * w + x]
     for (y in 0 until h) for (x in 0 until w) {
         val i = y * w + x
-        if (!inside[i]) continue
-        var edge = false
-        loop@ for (dy in -2..2) for (dx in -2..2) {
-            if (kotlin.math.abs(dx) + kotlin.math.abs(dy) > 2) continue
-            val nx = x + dx
-            val ny = y + dy
-            if (nx < 0 || ny < 0 || nx >= w || ny >= h || !inside[ny * w + nx]) {
-                edge = true
-                break@loop
-            }
-        }
-        if (edge) out[i] = 0xFFFFFFFF.toInt()
+        if (d[i] == 0) continue
+        val side = minOf(at(x - 1, y), at(x, y - 1)) + 3
+        val corner = minOf(at(x - 1, y - 1), at(x + 1, y - 1)) + 4
+        d[i] = minOf(d[i], side, corner)
     }
+    for (y in h - 1 downTo 0) for (x in w - 1 downTo 0) {
+        val i = y * w + x
+        if (d[i] == 0) continue
+        val side = minOf(at(x + 1, y), at(x, y + 1)) + 3
+        val corner = minOf(at(x + 1, y + 1), at(x - 1, y + 1)) + 4
+        d[i] = minOf(d[i], side, corner)
+    }
+    val out = IntArray(w * h) { if (d[it] in 1..t * 3) 0xFFFFFFFF.toInt() else 0 }
     return Bitmap.createBitmap(out, w, h, Bitmap.Config.ARGB_8888).asImageBitmap()
 }
