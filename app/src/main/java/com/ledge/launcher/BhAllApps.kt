@@ -4,6 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -39,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AllAppsGrid(
     apps: List<AppItem>,
@@ -46,7 +49,8 @@ fun AllAppsGrid(
     pal: Pal,
     onOpen: (AppItem) -> Unit,
     onClose: () -> Unit,
-    onSettings: () -> Unit = {}
+    onSettings: () -> Unit = {},
+    onMenu: (AppItem) -> Unit = {}
 ) {
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
@@ -163,7 +167,9 @@ fun AllAppsGrid(
             items(shown.size, key = { shown[it].pkg + "/" + shown[it].cls }) { i ->
                 val a = shown[i]
                 Column(
-                    Modifier.fillMaxWidth().clickable { onOpen(a) }.padding(vertical = 10.dp),
+                                        Modifier.fillMaxWidth()
+                        .combinedClickable(onClick = { onOpen(a) }, onLongClick = { onMenu(a) })
+                        .padding(vertical = 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     BhAllAppsIcon(a, style, pal)
