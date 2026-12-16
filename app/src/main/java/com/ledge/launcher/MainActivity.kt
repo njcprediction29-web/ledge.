@@ -464,17 +464,16 @@ fun Home(s: Store) {
         }
 
         menuApp?.let { a ->
-            val isFav = a.pkg in s.favs
-            Popup(pal, { menuApp = null }) {
-                Row(Modifier.padding(horizontal = 22.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    AppIcon(a, icon, pal, 56.dp)
-                    Spacer(Modifier.width(16.dp))
-                    Column {
-                        Text(a.label, color = pal.text, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        val n = Badges.counts[a.pkg] ?: 0
-                        Text(if (n > 0) "$n notification${if (n > 1) "s" else ""}" else "App options", color = pal.sub, fontSize = 14.sp)
-                    }
-                }
+    BhAppMenu(
+        a, icon, pal, a.pkg in s.favs,
+        onFav = { s.toggleFav(a.pkg); menuApp = null },
+        onHide = { s.toggleHidden(a.pkg); menuApp = null },
+        onUninstall = { go(ctx, Intent(Intent.ACTION_DELETE, Uri.parse("package:${a.pkg}"))); menuApp = null },
+        onInfo = { go(ctx, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${a.pkg}"))); menuApp = null },
+        onSettings = { go(ctx, Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, a.pkg)); menuApp = null },
+        onClose = { menuApp = null }
+    )
+}
                 MenuRow("⭐", if (isFav) "Remove from favorites" else "Add to favorites", pal) { s.toggleFav(a.pkg); menuApp = null }
                 MenuRow("🙈", "Hide app", pal) { s.toggleHidden(a.pkg); menuApp = null }
                 MenuRow("ℹ️", "App info", pal) {
