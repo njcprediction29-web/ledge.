@@ -474,16 +474,6 @@ fun Home(s: Store) {
         onClose = { menuApp = null }
     )
 }
-                MenuRow("⭐", if (isFav) "Remove from favorites" else "Add to favorites", pal) { s.toggleFav(a.pkg); menuApp = null }
-                MenuRow("🙈", "Hide app", pal) { s.toggleHidden(a.pkg); menuApp = null }
-                MenuRow("ℹ️", "App info", pal) {
-                    go(ctx, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${a.pkg}"))); menuApp = null
-                }
-                MenuRow("🗑️", "Uninstall", pal, Color(0xFFFF6B6B)) {
-                    go(ctx, Intent(Intent.ACTION_DELETE, Uri.parse("package:${a.pkg}"))); menuApp = null
-                }
-            }
-        }
 
         if (verseOpen) {
             val v = s.verse()
