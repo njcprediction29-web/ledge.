@@ -1,8 +1,10 @@
 package com.ledge.launcher
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
@@ -10,6 +12,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -18,6 +21,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextStyle
@@ -32,6 +37,19 @@ import kotlin.math.min
 import kotlin.math.sin
 
 private val BhRed = Color(0xFFFF6B6B)
+
+// Remembers where the finger last touched, so the wheel can grow from there
+object BhTouch { var last = Offset.Unspecified }
+
+fun Modifier.bhTrackTouch(): Modifier = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            event.changes.firstOrNull { it.pressed && !it.previousPressed }
+                ?.let { BhTouch.last = it.position }
+        }
+    }
+}
 
 // Which slice is under the finger: 0..4, -1 = middle, -2 = outside the wheel
 private fun bhSlice(p: Offset, w: Float, h: Float, outer: Float, inner: Float): Int {
@@ -59,6 +77,9 @@ fun BhAppMenu(
 ) {
     BackHandler { onClose() }
     var hot by remember { mutableIntStateOf(-1) }
+    val from = remember(a.pkg) { BhTouch.last }
+    val grow = remember(a.pkg) { Animatable(0f) }
+    LaunchedEffect(a.pkg) { grow.animateTo(1f, tween(220, easing = FastOutSlowInEasing)) }
     val screen = LocalConfiguration.current.screenWidthDp
     val wheel = min(screen - 24, 340).toFloat()
     val outer = wheel / 2f
@@ -72,7 +93,7 @@ fun BhAppMenu(
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.86f))
+            .drawBehind { drawRect(Color.Black, alpha = 0.86f * grow.value) }
             .pointerInput(a.pkg) {
                 awaitEachGesture {
                     val down = awaitFirstDown()
@@ -92,72 +113,89 @@ fun BhAppMenu(
             },
         contentAlignment = Alignment.Center
     ) {
-        Canvas(Modifier.size(wheel.dp)) {
-            val ro = size.width / 2f - 2.dp.toPx()
-            val ri = inner.dp.toPx()
-            val outerBox = Rect(center.x - ro, center.y - ro, center.x + ro, center.y + ro)
-            val innerBox = Rect(center.x - ri, center.y - ri, center.x + ri, center.y + ri)
-            drawCircle(Color(0xFF0C0C0E), ro, center)
-            for (i in 0..4) {
-                val start = -126f + i * 72f
-                val on = i == hot
-                if (on || i == 2) {
-                    val slice = Path().apply {
-                        arcTo(outerBox, start, 72f, true)
-                        arcTo(innerBox, start + 72f, -72f, false)
-                        close()
+        // The wheel starts small on the pressed app and grows into the middle
+        Box(
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    val p = grow.value
+                    scaleX = 0.15f + 0.85f * p
+                    scaleY = scaleX
+                    alpha = p
+                    if (from != Offset.Unspecified) {
+                        translationX = (from.x - size.width / 2f) * (1f - p)
+                        translationY = (from.y - size.height / 2f) * (1f - p)
                     }
-                    val tint = if (i == 2) BhRed else Color.White
-                    drawPath(slice, tint.copy(alpha = if (on) 0.28f else 0.07f))
-                    if (on) drawPath(slice, tint, style = Stroke(2.5.dp.toPx()))
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(Modifier.size(wheel.dp)) {
+                val ro = size.width / 2f - 2.dp.toPx()
+                val ri = inner.dp.toPx()
+                val outerBox = Rect(center.x - ro, center.y - ro, center.x + ro, center.y + ro)
+                val innerBox = Rect(center.x - ri, center.y - ri, center.x + ri, center.y + ri)
+                drawCircle(Color(0xFF0C0C0E), ro, center)
+                for (i in 0..4) {
+                    val start = -126f + i * 72f
+                    val on = i == hot
+                    if (on || i == 2) {
+                        val slice = Path().apply {
+                            arcTo(outerBox, start, 72f, true)
+                            arcTo(innerBox, start + 72f, -72f, false)
+                            close()
+                        }
+                        val tint = if (i == 2) BhRed else Color.White
+                        drawPath(slice, tint.copy(alpha = if (on) 0.28f else 0.07f))
+                        if (on) drawPath(slice, tint, style = Stroke(2.5.dp.toPx()))
+                    }
+                    val rad = Math.toRadians(start.toDouble())
+                    val c = cos(rad).toFloat()
+                    val s = sin(rad).toFloat()
+                    drawLine(
+                        Color.White.copy(alpha = 0.3f),
+                        Offset(center.x + c * ri, center.y + s * ri),
+                        Offset(center.x + c * ro, center.y + s * ro),
+                        1.dp.toPx()
+                    )
                 }
-                val rad = Math.toRadians(start.toDouble())
-                val c = cos(rad).toFloat()
-                val s = sin(rad).toFloat()
-                drawLine(
-                    Color.White.copy(alpha = 0.3f),
-                    Offset(center.x + c * ri, center.y + s * ri),
-                    Offset(center.x + c * ro, center.y + s * ro),
-                    1.dp.toPx()
-                )
+                drawCircle(Color.White.copy(alpha = 0.12f), ro, center, style = Stroke(5.dp.toPx()))
+                drawCircle(Color.White.copy(alpha = 0.85f), ro, center, style = Stroke(1.2.dp.toPx()))
+                drawCircle(Color.Black, ri, center)
+                drawCircle(Color.White.copy(alpha = 0.6f), ri, center, style = Stroke(1.dp.toPx()))
             }
-            drawCircle(Color.White.copy(alpha = 0.12f), ro, center, style = Stroke(5.dp.toPx()))
-            drawCircle(Color.White.copy(alpha = 0.85f), ro, center, style = Stroke(1.2.dp.toPx()))
-            drawCircle(Color.Black, ri, center)
-            drawCircle(Color.White.copy(alpha = 0.6f), ri, center, style = Stroke(1.dp.toPx()))
-        }
 
-        val mid = (outer + inner) / 2f
-        for (i in 0..4) {
-            val rad = Math.toRadians(-90.0 + i * 72.0)
-            val color = if (i == 2) BhRed else Color.White
+            val mid = (outer + inner) / 2f
+            for (i in 0..4) {
+                val rad = Math.toRadians(-90.0 + i * 72.0)
+                val color = if (i == 2) BhRed else Color.White
+                Column(
+                    Modifier
+                        .offset((cos(rad).toFloat() * mid).dp, (sin(rad).toFloat() * mid).dp)
+                        .width(80.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Canvas(Modifier.size(26.dp)) { bhMenuIcon(i, color) }
+                    Spacer(Modifier.height(4.dp))
+                    BasicText(
+                        labels[i],
+                        style = TextStyle(color = color, fontSize = 12.sp, textAlign = TextAlign.Center)
+                    )
+                }
+            }
+
             Column(
-                Modifier
-                    .offset((cos(rad).toFloat() * mid).dp, (sin(rad).toFloat() * mid).dp)
-                    .width(80.dp),
+                Modifier.width((inner * 1.6f).dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Canvas(Modifier.size(26.dp)) { bhMenuIcon(i, color) }
-                Spacer(Modifier.height(4.dp))
+                AppIcon(a, style, pal, 56.dp)
+                Spacer(Modifier.height(6.dp))
                 BasicText(
-                    labels[i],
-                    style = TextStyle(color = color, fontSize = 12.sp, textAlign = TextAlign.Center)
+                    a.label,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = TextStyle(color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center)
                 )
             }
-        }
-
-        Column(
-            Modifier.width((inner * 1.6f).dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            AppIcon(a, style, pal, 56.dp)
-            Spacer(Modifier.height(6.dp))
-            BasicText(
-                a.label,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                style = TextStyle(color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center)
-            )
         }
     }
 }
@@ -209,4 +247,3 @@ private fun DrawScope.bhMenuIcon(i: Int, color: Color) {
         }
     }
 }
-
