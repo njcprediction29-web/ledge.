@@ -269,8 +269,7 @@ fun Home(s: Store) {
             vis.forEach { loadIcon(ctx, it) }
         }
     }
-    Box(
-        Modifier.fillMaxSize().pointerInput(Unit) {
+    Box(Modifier.bhTrackTouch().fillMaxSize().pointerInput(Unit) {
             var startedLow = false
             var total = 0f
             detectVerticalDragGestures(
