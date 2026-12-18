@@ -8,6 +8,12 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -15,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -37,6 +44,11 @@ private const val DISK_Y = 471f
 private const val HOLE_CY = 467f
 private const val COMPASS_R = 190f
 private const val COMPASS_CUT = 457f
+
+// Slow "breathing" of the black hole picture (set the two strengths to 0f to switch it off)
+private const val BREATH_SECONDS = 8f   // time for one full in-and-out
+private const val BREATH_SIZE = 0.02f   // grows and shrinks by this much (0.02 = 2%)
+private const val BREATH_LIGHT = 0.12f  // dims by this much at its quietest (0.12 = 12%)
 
 // Reads the phone's direction (0 = north) and smooths it so the compass moves gently
 @Composable
@@ -78,7 +90,7 @@ private fun rememberBhAzimuth(): MutableState<Float> {
 fun BlackHoleBackground() {
     val ctx = LocalContext.current
     val az = rememberBhAzimuth()
-        val img = remember {
+    val img = remember {
         try {
             ctx.assets.open("fonts/Luminous Black Hole in Deep Space.png").use { BitmapFactory.decodeStream(it) }
                 ?.asImageBitmap()
@@ -94,13 +106,29 @@ fun BlackHoleBackground() {
             typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
         }
     }
+
+    // goes slowly 0 -> 1 -> 0 -> 1 ... forever (only while this background is on screen)
+    val breathing = rememberInfiniteTransition(label = "bhBreath")
+    val breath by breathing.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(
+                durationMillis = (BREATH_SECONDS * 500f).roundToInt(),
+                easing = FastOutSlowInEasing
+            ),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "bhBreathValue"
+    )
+
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
             val cx = w / 2f
             val cy = h * 0.46f           // where the bright flat line sits (bigger number = lower)
-            val s = w / IMG_W * 1.4f           // the picture is stretched to the screen width
+            val s = w / IMG_W * 1.4f     // the picture is stretched to the screen width
             val thin = 1.dp.toPx()
 
             if (img == null) {
@@ -110,13 +138,15 @@ fun BlackHoleBackground() {
                 }
             }
             if (img != null) {
-                val top = cy - DISK_Y * s
+                // the picture breathes around the bright flat line, so the hole stays in place
+                val sb = s * (1f + BREATH_SIZE * breath)
+                val top = cy - DISK_Y * sb
                 drawImage(
                     image = img,
-                    dstOffset = IntOffset(((w - IMG_W * s) / 2f).roundToInt(), top.roundToInt()),
-dstSize = IntSize((IMG_W * s).roundToInt(), (img.height * s).roundToInt())
-                )        
-
+                    dstOffset = IntOffset(((w - IMG_W * sb) / 2f).roundToInt(), top.roundToInt()),
+                    dstSize = IntSize((IMG_W * sb).roundToInt(), (img.height * sb).roundToInt()),
+                    alpha = 1f - BREATH_LIGHT * (1f - breath)
+                )
             }
 
             // compass inside the black ball (only the top part shows, cut flat at the bottom)
