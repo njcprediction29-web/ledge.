@@ -2,14 +2,18 @@ package com.ledge.launcher
 
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.graphics.BitmapShader
 import android.graphics.Paint
+import android.graphics.RuntimeShader
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
+import android.os.Build
+import androidx.annotation.RequiresApi
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -26,9 +30,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -45,10 +51,87 @@ private const val HOLE_CY = 467f
 private const val COMPASS_R = 190f
 private const val COMPASS_CUT = 457f
 
-// Slow "breathing" of the black hole picture (set the two strengths to 0f to switch it off)
-private const val BREATH_SECONDS = 8f   // time for one full in-and-out
-private const val BREATH_SIZE = 0.02f   // grows and shrinks by this much (0.02 = 2%)
-private const val BREATH_LIGHT = 0.12f  // dims by this much at its quietest (0.12 = 12%)
+// Slow swirl of the halo: light turns around the hole and slides in toward it
+private const val SWIRL_SECONDS = 10f      // time for one full cycle (bigger = slower)
+private const val SWIRL_TWIST = 0.5f       // how far the light turns, in radians (0.5 = about 29 degrees)
+private const val SWIRL_INWARD = 0.10f     // how much the light slides toward the hole (0.10 = 10%)
+private const val SWIRL_CLOCKWISE = true   // true = clockwise, false = counter-clockwise
+private const val HALO_START = 160f        // effect starts this far from the hole centre (picture pixels)
+private const val HALO_END = 640f          // effect has faded out completely by here
+
+// The small graphics program that twists the picture (runs on Android 13 and newer)
+private const val SWIRL_AGSL = """
+uniform shader img;
+uniform float2 center;
+uniform float2 offset;
+uniform float scale;
+uniform float2 imgSize;
+uniform float phase;
+uniform float twist;
+uniform float inward;
+uniform float rIn;
+uniform float rOut;
+uniform float diskY;
+
+half4 swirlLayer(float2 q, float p) {
+    float2 d = q - center;
+    float r = length(d);
+    float m = smoothstep(rIn, rIn + 80.0, r) * (1.0 - smoothstep(rOut * 0.6, rOut, r));
+    m = m * smoothstep(0.0, 40.0, diskY - q.y);
+    float a = twist * p * m;
+    float k = 1.0 + inward * p * m;
+    float sn = sin(a);
+    float cs = cos(a);
+    float2 e = float2(d.x * cs - d.y * sn, d.x * sn + d.y * cs) * k;
+    return img.eval(center + e);
+}
+
+half4 main(float2 frag) {
+    float2 q = (frag - offset) / scale;
+    if (q.x < 0.0 || q.y < 0.0 || q.x >= imgSize.x || q.y >= imgSize.y) {
+        return half4(0.0, 0.0, 0.0, 1.0);
+    }
+    float p1 = phase;
+    float p2 = fract(phase + 0.5);
+    half w1 = half(1.0 - abs(2.0 * p1 - 1.0));
+    return swirlLayer(q, p1) * w1 + swirlLayer(q, p2) * (half(1.0) - w1);
+}
+"""
+
+@RequiresApi(33)
+private fun makeSwirlShader(bmp: android.graphics.Bitmap): RuntimeShader {
+    val shader = RuntimeShader(SWIRL_AGSL)
+    val bs = BitmapShader(bmp, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+    bs.setFilterMode(BitmapShader.FILTER_MODE_LINEAR)
+    shader.setInputShader("img", bs)
+    return shader
+}
+
+@RequiresApi(33)
+private fun DrawScope.drawSwirlPicture(
+    shader: RuntimeShader,
+    left: Float,
+    top: Float,
+    scale: Float,
+    imgH: Float,
+    phase: Float
+) {
+    shader.setFloatUniform("center", IMG_W / 2f, HOLE_CY)
+    shader.setFloatUniform("offset", left, top)
+    shader.setFloatUniform("scale", scale)
+    shader.setFloatUniform("imgSize", IMG_W, imgH)
+    shader.setFloatUniform("phase", phase)
+    shader.setFloatUniform("twist", if (SWIRL_CLOCKWISE) -SWIRL_TWIST else SWIRL_TWIST)
+    shader.setFloatUniform("inward", SWIRL_INWARD)
+    shader.setFloatUniform("rIn", HALO_START)
+    shader.setFloatUniform("rOut", HALO_END)
+    shader.setFloatUniform("diskY", DISK_Y)
+    drawRect(
+        brush = ShaderBrush(shader),
+        topLeft = Offset(left, top),
+        size = Size(IMG_W * scale, imgH * scale)
+    )
+}
 
 // Reads the phone's direction (0 = north) and smooths it so the compass moves gently
 @Composable
@@ -90,14 +173,29 @@ private fun rememberBhAzimuth(): MutableState<Float> {
 fun BlackHoleBackground() {
     val ctx = LocalContext.current
     val az = rememberBhAzimuth()
-    val img = remember {
+    val bmp = remember {
         try {
             ctx.assets.open("fonts/Luminous Black Hole in Deep Space.png").use { BitmapFactory.decodeStream(it) }
-                ?.asImageBitmap()
         } catch (e: Exception) {
             null
         }
     }
+    val img = remember(bmp) { bmp?.asImageBitmap() }
+
+    // the swirl program; stays null (plain picture) on older phones or if it cannot start
+    val swirl: Any? = remember(bmp) {
+        if (bmp != null && Build.VERSION.SDK_INT >= 33) {
+            try {
+                makeSwirlShader(bmp)
+            } catch (e: Throwable) {
+                null
+            }
+        } else {
+            null
+        }
+    }
+    val swirlFailed = remember { BooleanArray(1) }
+
     val paint = remember {
         Paint().apply {
             color = android.graphics.Color.WHITE
@@ -107,19 +205,17 @@ fun BlackHoleBackground() {
         }
     }
 
-    // goes slowly 0 -> 1 -> 0 -> 1 ... forever (only while this background is on screen)
-    val breathing = rememberInfiniteTransition(label = "bhBreath")
-    val breath by breathing.animateFloat(
+    // goes steadily 0 -> 1, then starts again (the swirl is built to join up seamlessly)
+    val swirlClock = rememberInfiniteTransition()
+    val phase by swirlClock.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
             animation = tween(
-                durationMillis = (BREATH_SECONDS * 500f).roundToInt(),
-                easing = FastOutSlowInEasing
-            ),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "bhBreathValue"
+                durationMillis = (SWIRL_SECONDS * 1000f).roundToInt(),
+                easing = LinearEasing
+            )
+        )
     )
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -138,15 +234,24 @@ fun BlackHoleBackground() {
                 }
             }
             if (img != null) {
-                // the picture breathes around the bright flat line, so the hole stays in place
-                val sb = s * (1f + BREATH_SIZE * breath)
-                val top = cy - DISK_Y * sb
-                drawImage(
-                    image = img,
-                    dstOffset = IntOffset(((w - IMG_W * sb) / 2f).roundToInt(), top.roundToInt()),
-                    dstSize = IntSize((IMG_W * sb).roundToInt(), (img.height * sb).roundToInt()),
-                    alpha = 1f - BREATH_LIGHT * (1f - breath)
-                )
+                val left = (w - IMG_W * s) / 2f
+                val top = cy - DISK_Y * s
+                var done = false
+                if (Build.VERSION.SDK_INT >= 33 && swirl != null && !swirlFailed[0]) {
+                    try {
+                        drawSwirlPicture(swirl as RuntimeShader, left, top, s, img.height.toFloat(), phase)
+                        done = true
+                    } catch (e: Throwable) {
+                        swirlFailed[0] = true
+                    }
+                }
+                if (!done) {
+                    drawImage(
+                        image = img,
+                        dstOffset = IntOffset(left.roundToInt(), top.roundToInt()),
+                        dstSize = IntSize((IMG_W * s).roundToInt(), (img.height * s).roundToInt())
+                    )
+                }
             }
 
             // compass inside the black ball (only the top part shows, cut flat at the bottom)
