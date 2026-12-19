@@ -53,7 +53,7 @@ private const val COMPASS_CUT = 457f
 
 // Light flowing around and into the hole (the picture itself never moves or bends)
 private const val SWIRL_SECONDS = 14f      // time for one full cycle (bigger = slower)
-private const val SWIRL_STRENGTH = 0.45f   // how dark the passing bands get (0f = effect off)
+private const val SWIRL_STRENGTH = 1.0f   // how dark the passing bands get (0f = effect off)
 private const val SWIRL_BANDS = 3f         // how many light bands go around (whole number)
 private const val SWIRL_SPIRAL = 0.6f      // how tightly the bands wind inward
 private const val SWIRL_CLOCKWISE = true   // true = clockwise, false = counter-clockwise
