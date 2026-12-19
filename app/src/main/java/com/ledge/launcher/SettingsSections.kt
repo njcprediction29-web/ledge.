@@ -65,8 +65,10 @@ fun SettingsSections(s: Store, pal: Pal, onPick: () -> Unit, onLoc: () -> Unit) 
         Text("Lumen settings", color = pal.text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
 
         Fold("🏠 Home", pal, true) {
-            SectionLabel("Clean Mode", pal)
-            Seg(listOf("Off", "On"), s.i("clean"), pal) { s.setI("clean", it) }
+                        if (!BH_FIXED) {
+                SectionLabel("Home position (clock + favorites)", pal)
+                Seg(listOf("High", "Medium", "Low"), s.i("hy"), pal) { s.setI("hy", it) }
+            }
             SectionLabel("Home position (clock + favorites)", pal)
             Seg(listOf("High", "Medium", "Low"), s.i("hy"), pal) { s.setI("hy", it) }
             SectionLabel("Show on home", pal)
