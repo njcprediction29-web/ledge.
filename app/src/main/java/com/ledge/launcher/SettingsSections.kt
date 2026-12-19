@@ -85,7 +85,7 @@ fun SettingsSections(s: Store, pal: Pal, onPick: () -> Unit, onLoc: () -> Unit) 
             }
         }
 
-        Fold("🕐 Clock", pal) {
+        if (!BH_FIXED)Fold("🕐 Clock", pal) {
             SectionLabel("Live preview", pal)
             Box(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(pal.text.copy(alpha = .12f)).padding(16.dp),
@@ -113,7 +113,7 @@ fun SettingsSections(s: Store, pal: Pal, onPick: () -> Unit, onLoc: () -> Unit) 
             Seg(listOf("Left", "Center"), s.i("calign"), pal) { s.setI("calign", it) }
         }
 
-        Fold("🖼️ Wallpaper", pal) {
+       if (!BH_FIXED) Fold("🖼️ Wallpaper", pal) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { WallPreview(s, pal, draftWp, draftDir) }
             SectionLabel("Gradients", pal)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -141,7 +141,7 @@ fun SettingsSections(s: Store, pal: Pal, onPick: () -> Unit, onLoc: () -> Unit) 
             Chip("✓ Apply wallpaper", true, pal, Modifier.fillMaxWidth()) { s.setI("wp", draftWp); s.setI("wdir", draftDir) }
         }
 
-        Fold("🧩 Home widgets", pal) {
+       if (!BH_FIXED) Fold("🧩 Home widgets", pal) {
             Text("Hold ☰ and drag a widget up or down to change the order. Tap Shown/Hidden to show or hide it.", color = pal.sub, fontSize = 12.sp)
             val dens = LocalDensity.current.density
             val rowPx = 56f * dens
@@ -279,7 +279,7 @@ fun SettingsSections(s: Store, pal: Pal, onPick: () -> Unit, onLoc: () -> Unit) 
         Seg(row.map { it.first }, row.indexOfFirst { it.third == s.i("lfont") }, pal) { s.setI("lfont", row[it].third) }
     }}
 
-        Fold("🔤 A–Z letters", pal) {
+       if (!BH_FIXED) Fold("🔤 A–Z letters", pal) {
             SectionLabel("Letter size", pal)
             Seg(listOf("Small", "Medium", "Large"), s.i("font"), pal) { s.setI("font", it) }
             SectionLabel("Side", pal)
