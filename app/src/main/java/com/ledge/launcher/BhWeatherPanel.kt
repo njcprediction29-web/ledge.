@@ -73,6 +73,7 @@ fun BhWeatherPanel(s: Store, date: String, battery: Int, onWeather: () -> Unit) 
     val night = hour >= 18 || hour < 5
     val temp = s.weatherTemp()
     val hum = s.weatherHumidity()
+    val wind = s.weatherWind()
     val word = s.weatherWord()
     val soft = Color.White.copy(alpha = 0.7f)
 
@@ -96,6 +97,7 @@ fun BhWeatherPanel(s: Store, date: String, battery: Int, onWeather: () -> Unit) 
                 Column(horizontalAlignment = Alignment.End, modifier = Modifier.padding(bottom = 8.dp)) {
                     if (word.isNotEmpty()) Text(word, color = Color.White, fontSize = 12.sp)
                     if (hum != null) Text("Humidity : $hum", color = soft, fontSize = 11.sp)
+                    if (wind != null) Text("Wind : $wind", color = soft, fontSize = 11.sp)
                     if (battery >= 0) Text("Battery : $battery%", color = soft, fontSize = 11.sp)
                 }
             } else {
