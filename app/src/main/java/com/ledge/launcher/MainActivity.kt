@@ -315,8 +315,7 @@ fun Home(s: Store) {
             Modifier.fillMaxSize()
                 .graphicsLayer {
                     alpha = appear.value
-                    scaleX = 0.9f + 0.1f * appear.value
-                    scaleY = 0.9f + 0.1f * appear.value
+                    
                 }
                 .then(if (overlay) Modifier.blur(18.dp) else Modifier)
         ) {
