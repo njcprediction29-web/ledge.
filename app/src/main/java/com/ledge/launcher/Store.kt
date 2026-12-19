@@ -340,7 +340,7 @@ class Store(private val app: Application) : AndroidViewModel(app) {
     return "${v.roundToInt()}°${if (f) "F" else "C"}"
 }
 
-fun weatherHumidity(): String? = if (wHum >= 0) "$wHum%" else null
+fun weatherHumidity(): String? = if (i("wh") == 1 && wHum >= 0) "$wHum%" else null
 
 fun weatherWord(): String = when (wCode) {
     0 -> "Clear"
