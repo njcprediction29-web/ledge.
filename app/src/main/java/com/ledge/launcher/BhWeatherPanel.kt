@@ -23,10 +23,14 @@ import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 // Thin line icon: moon at night, sun during the day
 @Composable
@@ -77,11 +81,19 @@ fun BhWeatherPanel(s: Store, date: String, battery: Int, onWeather: () -> Unit) 
     val word = s.weatherWord()
     val soft = Color.White.copy(alpha = 0.7f)
 
+    // subtitle like the reference: day, time, weather word
+    val ctx = LocalContext.current
+    val is24 = android.text.format.DateFormat.is24HourFormat(ctx)
+    val now = Date()
+    val dayText = SimpleDateFormat("EEE", Locale.getDefault()).format(now)
+    val timeText = SimpleDateFormat(if (is24) "HH:mm" else "h:mm a", Locale.getDefault()).format(now)
+    val subtitle = listOf(dayText, timeText, word).filter { it.isNotEmpty() }.joinToString(", ")
+
     Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column {
                 Text("Black Hole", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Light, letterSpacing = 1.sp)
-                Text(date.uppercase(), color = soft, fontSize = 11.sp, letterSpacing = 2.sp, modifier = Modifier.padding(top = 2.dp))
+                Text(subtitle.uppercase(), color = soft, fontSize = 11.sp, letterSpacing = 2.sp, modifier = Modifier.padding(top = 2.dp))
             }
             Spacer(Modifier.weight(1f))
             BhSkyIcon(night)
