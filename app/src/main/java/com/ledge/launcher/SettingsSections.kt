@@ -208,7 +208,7 @@ fun SettingsSections(s: Store, pal: Pal, onPick: () -> Unit, onLoc: () -> Unit) 
             }
         }
 
-        Fold("🎵 Music box", pal) {
+                if (!BH_FIXED) Fold("🎵 Music box", pal) {
             Text("The music box appears when you play music, stays (paused) while the song is paused, and goes away when you close the music app.", color = pal.sub, fontSize = 12.sp)
             SectionLabel("Design", pal)
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
