@@ -57,8 +57,8 @@ private val BhOutlineList = listOf(
 
 // Apps whose logo is hand-drawn (the automatic outline looked wrong)
 private val BhHandList = listOf(
+    "ai gallery", "calculator",
     "messages", "compass", "tips", "hola", "egovph", "visha", "xtheme",
-    "acewin", "bingo plus"
 )
 
 private fun bhHandKind(label: String): String? {
@@ -174,6 +174,27 @@ private fun BhHandTile(kind: String) {
                     }
                     drawPath(gem, c, style = st)
                 }
+                                   "ai gallery" -> {
+                    drawRoundRect(c, p(0.10f, 0.14f), Size(0.80f * w, 0.72f * w), CornerRadius(0.14f * w), style = st)
+                    drawCircle(color = c, radius = 0.07f * w, center = p(0.34f, 0.36f), style = st)
+                    val hills = Path().apply {
+                        moveTo(0.12f * w, 0.76f * w)
+                        lineTo(0.38f * w, 0.52f * w)
+                        lineTo(0.56f * w, 0.68f * w)
+                        lineTo(0.68f * w, 0.58f * w)
+                        lineTo(0.88f * w, 0.76f * w)
+                    }
+                    drawPath(hills, c, style = st)
+                }
+                "calculator" -> {
+                    drawRoundRect(c, p(0.20f, 0.08f), Size(0.60f * w, 0.84f * w), CornerRadius(0.10f * w), style = st)
+                    drawRoundRect(c, p(0.30f, 0.18f), Size(0.40f * w, 0.16f * w), CornerRadius(0.03f * w), style = st)
+                    for (yy in listOf(0.50f, 0.64f, 0.78f)) {
+                        for (xx in listOf(0.36f, 0.50f, 0.64f)) {
+                            drawCircle(color = c, radius = 0.028f * w, center = p(xx, yy))
+                        }
+                    }
+                }             
                 "bingo plus" -> {
                     drawCircle(color = c, radius = 0.42f * w, style = st)
                     drawCircle(color = c, radius = 0.20f * w, style = st)
