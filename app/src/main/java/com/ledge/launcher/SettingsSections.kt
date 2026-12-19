@@ -249,7 +249,7 @@ fun SettingsSections(s: Store, pal: Pal, onPick: () -> Unit, onLoc: () -> Unit) 
             Seg(listOf("Hidden", "Shown"), s.i("wh"), pal) { s.setI("wh", it) }
         }
 
-        Fold("🔷 Icons and labels", pal) {
+                if (!BH_FIXED) Fold("🔷 Icons and labels", pal) {
             s.apps.firstOrNull()?.let { AppRow(it, pal, s.i("icon"), 0, null, {}, {}) }
             SectionLabel("Icon style", pal)
             Seg(listOf("Color", "B&W", "Simple", "Lumen"), s.i("icon"), pal) { s.setI("icon", it) }
