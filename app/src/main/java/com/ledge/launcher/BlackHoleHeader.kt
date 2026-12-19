@@ -51,15 +51,16 @@ private const val HOLE_CY = 467f
 private const val COMPASS_R = 190f
 private const val COMPASS_CUT = 457f
 
-// Slow swirl of the halo: light turns around the hole and slides in toward it
-private const val SWIRL_SECONDS = 10f      // time for one full cycle (bigger = slower)
-private const val SWIRL_TWIST = 0.5f       // how far the light turns, in radians (0.5 = about 29 degrees)
-private const val SWIRL_INWARD = 0.10f     // how much the light slides toward the hole (0.10 = 10%)
+// Light flowing around and into the hole (the picture itself never moves or bends)
+private const val SWIRL_SECONDS = 14f      // time for one full cycle (bigger = slower)
+private const val SWIRL_STRENGTH = 0.45f   // how dark the passing bands get (0f = effect off)
+private const val SWIRL_BANDS = 3f         // how many light bands go around (whole number)
+private const val SWIRL_SPIRAL = 0.6f      // how tightly the bands wind inward
 private const val SWIRL_CLOCKWISE = true   // true = clockwise, false = counter-clockwise
 private const val HALO_START = 160f        // effect starts this far from the hole centre (picture pixels)
 private const val HALO_END = 640f          // effect has faded out completely by here
 
-// The small graphics program that twists the picture (runs on Android 13 and newer)
+// The small graphics program that makes the light flow (runs on Android 13 and newer)
 private const val SWIRL_AGSL = """
 uniform shader img;
 uniform float2 center;
@@ -67,34 +68,30 @@ uniform float2 offset;
 uniform float scale;
 uniform float2 imgSize;
 uniform float phase;
-uniform float twist;
-uniform float inward;
+uniform float strength;
+uniform float bands;
+uniform float spiral;
+uniform float sgn;
 uniform float rIn;
 uniform float rOut;
 uniform float diskY;
-
-half4 swirlLayer(float2 q, float p) {
-    float2 d = q - center;
-    float r = length(d);
-    float m = smoothstep(rIn, rIn + 80.0, r) * (1.0 - smoothstep(rOut * 0.6, rOut, r));
-    m = m * smoothstep(0.0, 40.0, diskY - q.y);
-    float a = twist * p * m;
-    float k = 1.0 + inward * p * m;
-    float sn = sin(a);
-    float cs = cos(a);
-    float2 e = float2(d.x * cs - d.y * sn, d.x * sn + d.y * cs) * k;
-    return img.eval(center + e);
-}
 
 half4 main(float2 frag) {
     float2 q = (frag - offset) / scale;
     if (q.x < 0.0 || q.y < 0.0 || q.x >= imgSize.x || q.y >= imgSize.y) {
         return half4(0.0, 0.0, 0.0, 1.0);
     }
-    float p1 = phase;
-    float p2 = fract(phase + 0.5);
-    half w1 = half(1.0 - abs(2.0 * p1 - 1.0));
-    return swirlLayer(q, p1) * w1 + swirlLayer(q, p2) * (half(1.0) - w1);
+    half4 c = img.eval(q);
+    float2 d = q - center;
+    float r = length(d);
+    float m = smoothstep(rIn, rIn + 80.0, r) * (1.0 - smoothstep(rOut * 0.6, rOut, r));
+    m = m * smoothstep(0.0, 40.0, diskY - q.y);
+    float th = atan(d.y, d.x);
+    float t = clamp((r - rIn) / (rOut - rIn), 0.0, 1.0);
+    float arg = sgn * bands * th + 6.2831853 * spiral * t + 6.2831853 * phase;
+    float b = 0.5 + 0.5 * sin(arg);
+    float gain = 1.0 - strength * (1.0 - b) * m;
+    return half4(c.rgb * half(gain), c.a);
 }
 """
 
@@ -121,8 +118,10 @@ private fun DrawScope.drawSwirlPicture(
     shader.setFloatUniform("scale", scale)
     shader.setFloatUniform("imgSize", IMG_W, imgH)
     shader.setFloatUniform("phase", phase)
-    shader.setFloatUniform("twist", if (SWIRL_CLOCKWISE) -SWIRL_TWIST else SWIRL_TWIST)
-    shader.setFloatUniform("inward", SWIRL_INWARD)
+    shader.setFloatUniform("strength", SWIRL_STRENGTH)
+    shader.setFloatUniform("bands", SWIRL_BANDS)
+    shader.setFloatUniform("spiral", SWIRL_SPIRAL)
+    shader.setFloatUniform("sgn", if (SWIRL_CLOCKWISE) -1f else 1f)
     shader.setFloatUniform("rIn", HALO_START)
     shader.setFloatUniform("rOut", HALO_END)
     shader.setFloatUniform("diskY", DISK_Y)
@@ -182,7 +181,7 @@ fun BlackHoleBackground() {
     }
     val img = remember(bmp) { bmp?.asImageBitmap() }
 
-    // the swirl program; stays null (plain picture) on older phones or if it cannot start
+    // the light-flow program; stays null (plain picture) on older phones or if it cannot start
     val swirl: Any? = remember(bmp) {
         if (bmp != null && Build.VERSION.SDK_INT >= 33) {
             try {
@@ -205,7 +204,7 @@ fun BlackHoleBackground() {
         }
     }
 
-    // goes steadily 0 -> 1, then starts again (the swirl is built to join up seamlessly)
+    // goes steadily 0 -> 1, then starts again (the flow is built to join up seamlessly)
     val swirlClock = rememberInfiniteTransition()
     val phase by swirlClock.animateFloat(
         initialValue = 0f,
