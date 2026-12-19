@@ -225,7 +225,13 @@ fun BlackHoleBackground() {
             val cy = h * 0.46f           // where the bright flat line sits (bigger number = lower)
             val s = w / IMG_W * 1.4f     // the picture is stretched to the screen width
             val thin = 1.dp.toPx()
-
+            paint.textSize = 14.dp.toPx()
+            drawIntoCanvas { c ->
+                c.nativeCanvas.drawText(
+                    "sdk=${Build.VERSION.SDK_INT} swirl=${if (swirl != null) "ok" else "null"} failed=${swirlFailed[0]} phase=${"%.2f".format(phase)}",
+                    cx, 90.dp.toPx(), paint
+                )
+            }
             if (img == null) {
                 paint.textSize = 14.dp.toPx()
                 drawIntoCanvas { c ->
