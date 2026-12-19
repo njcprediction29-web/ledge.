@@ -189,6 +189,7 @@ class Store(private val app: Application) : AndroidViewModel(app) {
     var tempC by mutableStateOf<Double?>(null); private set
     var wCode by mutableIntStateOf(0); private set
     var wHum by mutableIntStateOf(-1); private set
+    var wWind by mutableIntStateOf(-1); private set
     var cityName by mutableStateOf(sp.getString("cname", "") ?: "")
     var cityMsg by mutableStateOf("")
     var homeTick by mutableIntStateOf(0)
@@ -318,12 +319,12 @@ class Store(private val app: Application) : AndroidViewModel(app) {
                 val bmp = app.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, o2) }
                     ?: return@launch
                 File(app.filesDir, "wall.jpg").outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 90, it) }
-                withContext(Dispatchers.Main) { wallBmp = bmp.asImageBitmap(); setI("wp", 100) }
+                withContext(Dispatchers.Main) { tempC = t; wCode = c; wHum = h; wWind = if (wd >= 0) wd.roundToInt() else -1 }
             } catch (e: Exception) {
             }
         }
     }
-
+    fun weatherWind(): String? = if (wWind >= 0) "$wWind km/h" else null
     fun weatherText(): String? {
         val t = tempC ?: return null
         val f = i("useF") == 1
@@ -374,11 +375,12 @@ fun weatherWord(): String = when (wCode) {
                     lon = loc.longitude
                 }
                 val url = "https://api.open-meteo.com/v1/forecast?latitude=$lat" +
-                    "&longitude=$lon&current=temperature_2m,weather_code,relative_humidity_2m"
+                    "&longitude=$lon&current=temperature_2m,weather_code,relative_humidity_2m,wind_speed_10m"
                 val cur = JSONObject(URL(url).readText()).getJSONObject("current")
                 val t = cur.getDouble("temperature_2m")
                 val c = cur.getInt("weather_code")
                 val h = cur.optInt("relative_humidity_2m", -1)
+                val wd = cur.optDouble("wind_speed_10m", -1.0)
                 withContext(Dispatchers.Main) { tempC = t; wCode = c; wHum = h }
             } catch (e: Exception) {
             }
