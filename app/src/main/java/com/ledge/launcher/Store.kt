@@ -319,7 +319,7 @@ class Store(private val app: Application) : AndroidViewModel(app) {
                 val bmp = app.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, o2) }
                     ?: return@launch
                 File(app.filesDir, "wall.jpg").outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 90, it) }
-                withContext(Dispatchers.Main) { tempC = t; wCode = c; wHum = h; wWind = if (wd >= 0) wd.roundToInt() else -1 }
+                withContext(Dispatchers.Main) { wallBmp = bmp.asImageBitmap() }
             } catch (e: Exception) {
             }
         }
